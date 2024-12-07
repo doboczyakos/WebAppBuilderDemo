@@ -1,0 +1,16 @@
+﻿@model IndexModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="row">
+    <div class="col-3">
+        <ul class="list-group">
+            @foreach (var viewModel in Model.ViewModels)
+            {
+                <li class="list-group-item"><a class="text-decoration-none" href="/Forms/@viewModel">@viewModel</a></li>
+                <li class="list-group-item"><a class="text-decoration-none" href="/Forms/@viewModel/1">@viewModel with data</a></li>
+            }
+        </ul>
+    </div>
+</div>
