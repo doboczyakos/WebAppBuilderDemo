@@ -1,0 +1,12 @@
+﻿@using WebAppBuilder.AspNetCore.Html
+@model FieldTemplateModel
+
+<div class="mb-3">
+    <label class="form-label fw-bold">@Model.Label</label>
+    <div class="input-group">
+        @Model.Content(new { @class = "form-control" })
+    </div>
+    <div class="form-text text-danger">
+        <span data-valmsg-for="@Model.Name"></span>
+    </div>
+</div>
