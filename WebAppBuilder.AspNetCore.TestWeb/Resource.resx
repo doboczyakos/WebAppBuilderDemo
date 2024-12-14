@@ -165,4 +165,16 @@
   <data name="EmployeeOperations_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Leave a message</value>
+  </data>
+  <data name="Demo_Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Demo_DateTime" xml:space="preserve">
+    <value>DateTime</value>
+  </data>
+  <data name="DemoOperations_Save" xml:space="preserve">
+    <value>Send</value>
+  </data>
 </root>
