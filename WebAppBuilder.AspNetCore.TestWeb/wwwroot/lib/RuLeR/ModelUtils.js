@@ -152,6 +152,14 @@ var ModelUtils = function ()
         return model;
     }
 
+    ModelUtils.prototype.moment = function () {
+        return new Date();
+    };
+
+    ModelUtils.prototype.momentDuration = function () {
+        return new Duration(arguments[0]);
+    };
+
     function isDefined(value)
     {
         return typeof (value) != "undefined";
@@ -167,3 +175,44 @@ var ModelUtils = function ()
         instance = new ModelUtils();
     return instance;
 }();
+
+class Duration {
+    constructor(milliseconds) {
+        this.milliseconds = milliseconds;
+    }
+
+    asDays() {
+        return this.milliseconds / (24 * 60 * 60000);
+    }
+    days() {
+        return parseInt(this.asDays());
+    }
+
+    asHours() {
+        return this.milliseconds / (60 * 60000);
+    }
+    hours() {
+        return parseInt(this.asHours());
+    }
+
+    asMinutes() {
+        return this.milliseconds / (60000);
+    }
+    minutes() {
+        return parseInt(this.asMinutes());
+    }
+
+    asSeconds() {
+        return this.milliseconds / 1000;
+    }
+    seconds() {
+        return parseInt(this.asSeconds());
+    }
+
+    asMilliseconds() {
+        return this.milliseconds;
+    }
+    milliseconds() {
+        return parseInt(this.asMilliseconds());
+    }
+}
