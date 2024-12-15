@@ -16,10 +16,13 @@
 
         const formElements = $form.find("[name]");
         for (let i = 0; i < formElements.length; i++) {
-            dataBoundForm.bindModelToFormElement(formElements[i]);
             dataBoundForm.transformFormElementByDataType(formElements[i]);
-            dataBoundForm.transformFormElementByFieldModel(formElements[i]);
-            dataBoundForm.initializeFormElementDataBinding(formElements[i]);
+            dataBoundForm.bindFieldModelToFormElement(formElements[i]);
+        }
+        const transformedFormElements = $form.find("[name]");
+        for (let i = 0; i < transformedFormElements.length; i++) {
+            dataBoundForm.bindModelToFormElement(transformedFormElements[i]);
+            dataBoundForm.initializeFormElementDataBinding(transformedFormElements[i]);
         }
 
         Date.prototype.toJSON = function () {
@@ -53,11 +56,15 @@
         this.fieldModel = {};
     }
 
-    bindModelToForm() {
+    bindModelsToForm() {
         const formElements = this.$form.find("[name]");
-
         for (let i = 0; i < formElements.length; i++) {
-            this.bindModelToFormElement(formElements[i]);
+            this.bindFieldModelToFormElement(formElements[i]);
+        }
+        const transformedFormElements = this.$form.find("[name]");
+        for (let i = 0; i < transformedFormElements.length; i++) {
+            this.bindModelToFormElement(transformedFormElements[i]);
+            this.bindErrorModelToFormElement(transformedFormElements[i]);
         }
     }
 
@@ -110,6 +117,48 @@
                 .replace("ss", time.getSeconds().toString().padStart(2, "0"))
                 .replace("s", time.getSeconds());
             return formattedTime;
+        }
+    }
+
+    bindFieldModelToFormElement(formElement) {
+        const $formElement = $(formElement);
+        const fieldModel = this.fieldModel[formElement.name];
+        if (fieldModel) {
+            const $formElementContainer = $formElement.closest(".form-group");
+            if (fieldModel.visible)
+                $formElementContainer.show();
+            else
+                $formElementContainer.hide();
+
+            $formElement.prop("disabled", !fieldModel.editable);
+
+            if (fieldModel.list) {
+                if (formElement.tagName.toUpperCase() == "SELECT")
+                    this.updateOptions($formElement, fieldModel.list, fieldModel.listNullable);
+                else
+                    this.transformInputToSelect($formElement, fieldModel.list, fieldModel.listNullable);
+            }
+            else if (formElement.tagName.toUpperCase() == "SELECT")
+                this.transformSelectToInput($formElement);
+        }
+    }
+
+    bindErrorModelToFormElement(formElement) {
+        const $formElement = $(formElement);
+        const errorModel = this.errorModel[formElement.name];
+        if (errorModel && errorModel.length > 0) {
+            $formElement.addClass("is-invalid");
+            const $formElementContainer = $formElement.closest(".form-group");
+            const $validationMessageContainer = $formElementContainer.find("[data-valmsg-for='" + formElement.name + "']");
+            for (let i = 0; i < errorModel.length; i++) {
+                $validationMessageContainer.append($("<p>" + errorModel[i].message?.text + "</p>"));
+            }
+        }
+        else {
+            $formElement.removeClass("is-invalid");
+            const $formElementContainer = $formElement.closest(".form-group");
+            const $validationMessageContainer = $formElementContainer.find("[data-valmsg-for='" + formElement.name + "']");
+            $validationMessageContainer.html("");
         }
     }
 
@@ -184,19 +233,21 @@
         }
     }
 
-    transformFormElementsByFieldModel() {
-        const formElements = $form.find("[name]");
-        for (let i = 0; i < formElements.length; i++) {
-            this.transformFormElementByFieldModel(formElements[i]);
+    updateOptions($formElement, list, isNullable) {
+        $formElement.html("");
+        if (list.items) {
+            if (isNullable)
+                $formElement.append($(`<option></option>`));
+            for (let i = 0; i < list.items.length; i++) {
+                const listItem = list.items[i];
+                const $htmlOption = $(`<option>${listItem.text}</option>`);
+                $htmlOption.val(listItem.value);
+                if (listItem.disabled) {
+                    $htmlOption.attr("disabled", "disabled");
+                }
+                $formElement.append($htmlOption);
+            }
         }
-    }
-
-    transformFormElementByFieldModel(formElement) {
-        const $formElement = $(formElement);
-        if (this.fieldModel[formElement.name] && this.fieldModel[formElement.name].list && formElement.tagName.toUpperCase() == "INPUT")
-            this.transformInputToSelect($formElement, this.fieldModel[formElement.name].list, this.fieldModel[formElement.name].listNullable);
-        else if (formElement.tagName.toUpperCase() == "SELECT")
-            this.transformSelectToInput($formElement);
     }
 
     transformInputToSelect($formElement, list, isNullable) {
@@ -207,21 +258,7 @@
             if (this.name != "value")
                 $selectFormElement.attr(this.name, this.value);
         });
-        if (list.items) {
-            if (isNullable)
-                $selectFormElement.append($(`<option></option>`));
-            for (let i = 0; i < list.items.length; i++) {
-                const listItem = list.items[i];
-                const $htmlOption = $(`<option>${listItem.text}</option>`);
-                $htmlOption.val(listItem.value);
-                if (listItem.disabled) {
-                    $htmlOption.attr("disabled", "disabled");
-                }
-                $selectFormElement.append($htmlOption);
-            }
-        }
-        const value = $formElement.val();
-        $selectFormElement.val(value);
+        this.updateOptions($selectFormElement, list, isNullable);
         $formElement.replaceWith($selectFormElement);
     }
 
@@ -268,7 +305,7 @@
 
             await dataBoundForm.runRuler([formElement.name]);
 
-            dataBoundForm.bindModelToForm();
+            dataBoundForm.bindModelsToForm();
         });
 
         function parseDateTime(stringValue) {
