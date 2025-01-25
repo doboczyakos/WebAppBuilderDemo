@@ -172,7 +172,7 @@
     <value>Message</value>
   </data>
   <data name="Demo_DateTime" xml:space="preserve">
-    <value>DateTime</value>
+    <value>Date and time</value>
   </data>
   <data name="DemoOperations_Save" xml:space="preserve">
     <value>Send</value>
