@@ -1,8 +1,14 @@
 ﻿using System.Reflection;
+using System.Text.Json;
 using AutoFixture;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using RuLeR;
+using RuLeR.Definition.Variables;
 using RuLeR.Runtime.Definition;
+using RuLeR.Web.Compilation.Javascript;
 using WebAppBuilder.AspNetCore.ActionResults;
 using WebAppBuilder.ComponentModel;
 
@@ -57,6 +63,33 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Controllers
             fixture.Customize<DateOnly>(o => o.FromFactory((DateTime dt) => DateOnly.FromDateTime(dt)));
             fixture.Customize<TimeOnly>(o => o.FromFactory((DateTime dt) => TimeOnly.FromDateTime(dt)));
             return fixture.Build<TViewModel>().With(m => m.Id, $"{id}").Create();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit_RuLeRCallback(string viewModelName, [FromBody] RuLeRCallbackModel callbackModel)
+        {
+            if (!ViewModels.TryGetValue($"{viewModelName}ViewModel", out var viewModelType) || !Rules.TryGetValue(viewModelType, out var rulesType))
+                return NotFound();
+
+            return await (Task<IActionResult>)GetType().GetMethod(nameof(RuLeRCallback), BindingFlags.Instance | BindingFlags.NonPublic)!.MakeGenericMethod(rulesType, viewModelType).Invoke(this, [callbackModel])!;
+        }
+
+        private async Task<IActionResult> RuLeRCallback<TRules, TViewModel>(RuLeRCallbackModel callbackModel)
+            where TRules : class, IRulesLoader<TViewModel>, new()
+            where TViewModel : ViewModel
+        {
+            var ruler = new RuLeR<TRules, TViewModel>(type => new Dependency(HttpContext.RequestServices.GetRequiredService(type), () => { }));
+            var model = callbackModel.Model.Deserialize<TViewModel>(HttpContext.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions)!;
+            var settings = new JsonSerializerSettings { ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() } };
+            new JavascriptCompiler<TViewModel>(ruler, settings).SetupForVariableQueryResult(settings);
+            return Content(JsonConvert.SerializeObject(await ruler.GetVariableValuesAsync(model, callbackModel.VariableQueries), settings), "application/json");
+        }
+
+        public class RuLeRCallbackModel
+        {
+            public required JsonElement Model { get; init; }
+
+            public required VariableQuery[] VariableQueries { get; init; }
         }
 
         [HttpPost("/Forms/{viewModelName}/{id?}")]

@@ -1,4 +1,6 @@
-﻿using System.Reflection;
+﻿using System.Collections.Concurrent;
+using System.Globalization;
+using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Newtonsoft.Json;
@@ -36,6 +38,8 @@ namespace WebAppBuilder.AspNetCore.ActionResults
         public string MainLayout { get; set; } = "_Layout";
 
         private readonly Dictionary<Type, WebFormOperation> _formOperationMappings = new();
+
+        private static readonly ConcurrentDictionary<(Type Rules, string Culture), Lazy<Task<string>>> _compiledJavascriptCache = new();
 
         public void MapFormOperation<TFormOperation>(FormButtonOperation operation, string? url = null, string? additionalCssClass = null)
             where TFormOperation : FormOperation
@@ -77,11 +81,12 @@ namespace WebAppBuilder.AspNetCore.ActionResults
                 if (Ruler != null)
                 {
                     var javascriptCompiler = new JavascriptCompiler<TModel>(Ruler, new JsonSerializerSettings { ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }, NullValueHandling = NullValueHandling.Ignore, DateTimeZoneHandling = DateTimeZoneHandling.Unspecified });
+                    var compiledJavascript = _compiledJavascriptCache.GetOrAdd((Ruler.GetType(), CultureInfo.CurrentUICulture.Name), _ => new Lazy<Task<string>>(javascriptCompiler.CompileAsync));
 
                     viewData.ClientRules = new ClientRules(
                             Ruler.RulesName,
-                            await javascriptCompiler.CompileAsync(),
-                            RuLeRCallbackUrl ?? urlHelper.Action($"{actionName}_RuLeRCallback", context.RouteData.Values["controller"]?.ToString())
+                            await compiledJavascript.Value,
+                            RuLeRCallbackUrl ?? urlHelper.Action($"{actionName}_RuLeRCallback", context.RouteData.Values["controller"]?.ToString(), context.RouteData.Values)
                                 ?? throw new InvalidOperationException($"{nameof(RuLeRCallbackUrl)} must be set, or a method called {actionName}_RuLeRCallback must be created in the Controller")
                             );
                 }
