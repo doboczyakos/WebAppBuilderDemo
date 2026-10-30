@@ -22,18 +22,14 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Rules
 
         private static void BuildGenerated(IRulesBuilder<EmployeeViewModel> rules)
         {
-            rules
-                .Rule(m => m.Name, r => r.WithRequired(Linq.Func(() => Resource.Employee_Name_REQUIRED)))
-                .If(m => string.IsNullOrWhiteSpace(m.Name), b => b
-                    .Rule(m => m.Gender, r => r.WithHidden())
-                    .Rule(m => m.DateOfBirth, r => r.WithReadonly())
-                )
-                .If(m => m.Name == "asd", b => b
-                    .Rule(m => m.Gender, r => r.WithList(() => new List { Items = new ListItem[] { new ListItem { Value = "Unknown", Text = "Unknown" }, new ListItem { Value = "Male", Text = "Male" }, new ListItem { Value = "Female", Text = "Female" } } }))
-                )
-                .If(m => m.ContractStartDateTime != null, b => b
-                    .Rule(m => m.Integer, r => r.WithValueToSet(m => (DateTime.Now - m.ContractStartDateTime).Value.Days))
-                );
+            rules.Rule(m => m.Name, rb => rb.WithRequired(Linq.Func(() => Resource.Employee_Name_REQUIRED)));
+            rules.If(m => string.IsNullOrWhiteSpace(m.Name), b => b
+                .Rule(m => m.Gender, rb => rb.WithHidden())
+                .Rule(m => m.DateOfBirth, rb => rb.WithReadonly()));
+            rules.If(m => m.Name == "asd", b => b
+                .Rule(m => m.Gender, rb => rb.WithList(() => new List { Items = new ListItem[] { new ListItem { Value = "Unknown", Text = "Unknown" }, new ListItem { Value = "Male", Text = "Male" }, new ListItem { Value = "Female", Text = "Female" } } })));
+            rules.If(m => m.ContractStartDateTime != null, b => b
+                .Rule(m => m.Integer, rb => rb.WithValueToSet(m => (DateTime.Now - m.ContractStartDateTime).Value.Days)));
         }
     }
 }
