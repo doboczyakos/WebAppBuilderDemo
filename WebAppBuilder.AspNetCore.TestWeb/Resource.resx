@@ -178,6 +178,6 @@
     <value>Send</value>
   </data>
   <data name="Employee_Name_REQUIRED" xml:space="preserve">
-    <value>Employee's name is required</value>
+    <value>Employee's name is required.</value>
   </data>
 </root>
