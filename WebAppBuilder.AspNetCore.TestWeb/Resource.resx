@@ -177,4 +177,7 @@
   <data name="DemoOperations_Save" xml:space="preserve">
     <value>Send</value>
   </data>
+  <data name="Employee_Name_REQUIRED" xml:space="preserve">
+    <value>Name is required</value>
+  </data>
 </root>
