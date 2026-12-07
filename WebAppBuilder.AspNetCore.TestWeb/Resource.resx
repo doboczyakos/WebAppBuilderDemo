@@ -183,4 +183,13 @@
   <data name="Employee_Name_MAXLENGTH" xml:space="preserve">
     <value>Name cannot be longer than 100 characters.</value>
   </data>
+  <data name="Employee_Gender_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Employee_Gender_Male" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="Employee_Gender_Female" xml:space="preserve">
+    <value>Female2</value>
+  </data>
 </root>
