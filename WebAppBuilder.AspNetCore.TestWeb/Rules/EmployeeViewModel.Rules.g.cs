@@ -27,7 +27,7 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Rules
                 .Rule(m => m.Gender, rb => rb.WithHidden())
                 .Rule(m => m.DateOfBirth, rb => rb.WithReadonly()));
             rules.If(m => m.Name == "asd", b => b
-                .Rule(m => m.Gender, rb => rb.WithList(() => new List { Items = new ListItem[] { new ListItem { Value = "Unknown", Text = Resource.Employee_Gender_Unknown }, new ListItem { Value = "Male", Text = Resource.Employee_Gender_Male }, new ListItem { Value = "Female", Text = Resource.Employee_Gender_Female } } })));
+                .Rule(m => m.Gender, rb => rb.WithList(() => new List { Items = new ListItem[] { new ListItem { Value = "Unknown", Text = Resource.Employee_Gender_Unknown }, new ListItem { Value = "Male", Text = Resource.Employee_Gender_Male }, new ListItem { Value = "Female2", Text = Resource.Employee_Gender_Female2 } } })));
             rules.If(m => m.ContractStartDateTime != null, b => b
                 .Rule(m => m.Integer, rb => rb.WithValueToSet(m => (DateTime.Now - m.ContractStartDateTime).Value.Days)));
         }
