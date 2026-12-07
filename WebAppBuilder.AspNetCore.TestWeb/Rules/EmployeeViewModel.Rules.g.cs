@@ -22,7 +22,7 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Rules
 
         private static void BuildGenerated(IRulesBuilder<EmployeeViewModel> rules)
         {
-            rules.Rule(m => m.Name, rb => rb.WithRequired(Linq.Func(() => Resource.Employee_Name_REQUIRED)));
+            rules.Rule(m => m.Name, rb => rb.WithRequired(Linq.Func(() => Resource.Employee_Name_REQUIRED)).WithMaxLength(100U, Linq.Func(() => Resource.Employee_Name_MAXLENGTH)));
             rules.If(m => string.IsNullOrWhiteSpace(m.Name), b => b
                 .Rule(m => m.Gender, rb => rb.WithHidden())
                 .Rule(m => m.DateOfBirth, rb => rb.WithReadonly()));

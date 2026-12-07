@@ -180,4 +180,7 @@
   <data name="Employee_Name_REQUIRED" xml:space="preserve">
     <value>Employee's name is required.</value>
   </data>
+  <data name="Employee_Name_MAXLENGTH" xml:space="preserve">
+    <value>Name cannot be longer than 100 characters.</value>
+  </data>
 </root>
