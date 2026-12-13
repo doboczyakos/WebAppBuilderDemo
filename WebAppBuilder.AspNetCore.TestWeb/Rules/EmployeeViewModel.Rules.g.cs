@@ -26,7 +26,7 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Rules
             rules.If(m => string.IsNullOrWhiteSpace(m.Name), b => b
                 .Rule(m => m.Gender, rb => rb.WithHidden())
                 .Rule(m => m.DateOfBirth, rb => rb.WithReadonly()));
-            rules.If(m => m.Name == "asd", b => b
+            rules.If(m => m.Name == "asdf", b => b
                 .Rule(m => m.Gender, rb => rb.WithList(() => new List { Items = new ListItem[] { new ListItem { Value = "Unknown", Text = Resource.Employee_Gender_Unknown }, new ListItem { Value = "Male", Text = Resource.Employee_Gender_Male }, new ListItem { Value = "Female", Text = Resource.Employee_Gender_Female } } })));
             rules.If(m => m.ContractStartDateTime != null, b => b
                 .Rule(m => m.Integer, rb => rb.WithValueToSet(m => (DateTime.Now - m.ContractStartDateTime).Value.Days)));
