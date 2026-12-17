@@ -17,12 +17,12 @@
         const formElements = $form.find("[name]");
         for (let i = 0; i < formElements.length; i++) {
             dataBoundForm.transformFormElementByDataType(formElements[i]);
+            dataBoundForm.initializeFormElementDataBinding(formElements[i]);
             dataBoundForm.bindFieldModelToFormElement(formElements[i]);
         }
         const transformedFormElements = $form.find("[name]");
         for (let i = 0; i < transformedFormElements.length; i++) {
             dataBoundForm.bindModelToFormElement(transformedFormElements[i]);
-            dataBoundForm.initializeFormElementDataBinding(transformedFormElements[i]);
         }
 
         Date.prototype.toJSON = function () {
@@ -264,6 +264,7 @@
         });
         this.updateOptions($selectFormElement, list, isNullable);
         $formElement.replaceWith($selectFormElement);
+        this.initializeFormElementDataBinding($selectFormElement[0]);
     }
 
     transformSelectToInput($formElement) {
@@ -277,12 +278,16 @@
         const value = $formElement.val();
         $inputFormElement.val(value);
         $formElement.replaceWith($inputFormElement);
+        this.initializeFormElementDataBinding($inputFormElement[0]);
     }
 
     initializeFormElementDataBinding(formElement) {
         const $formElement = $(formElement);
         const cultureInfo = this.cultureInfo;
         const dataBoundForm = this;
+
+        let isTabPressed = false;
+        $formElement.on("focus keydown", (event) => { isTabPressed = event.key == "Tab" && !event.shiftKey; });
 
         $formElement.on("change", async () => {
             const value = $formElement.val();
@@ -307,10 +312,23 @@
 
             ModelUtils.setFieldValue(this.model, formElement.name, modelValue);
 
+            const nextFormElementBeforeRules = findNextFormElement();
+
             await dataBoundForm.runRuler([formElement.name]);
 
             dataBoundForm.bindModelsToForm();
+
+            const nextFormElement = findNextFormElement();
+            if (isTabPressed && nextFormElement && nextFormElement != nextFormElementBeforeRules && nextFormElement != document.activeElement) {
+                $(document.activeElement).datepicker("hide");
+                nextFormElement.focus();
+            }
         });
+
+        function findNextFormElement() {
+            const formElements = dataBoundForm.$form.find("[name]").toArray();
+            return formElements.slice(formElements.findIndex(e => e.name == formElement.name) + 1).find(e => $(e).is(":visible:enabled"));
+        }
 
         function parseDateTime(stringValue) {
             if (stringValue) {
