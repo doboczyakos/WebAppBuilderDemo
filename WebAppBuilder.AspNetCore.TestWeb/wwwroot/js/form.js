@@ -36,13 +36,15 @@
             dataBoundForm.bindModelsToForm();
             if (Object.keys(dataBoundForm.errorModel).length > 0)
                 return;
-            await fetch($form.attr("action"), {
+            const response = await fetch($form.attr("action"), {
                 body: JSON.stringify(dataBoundForm.model),
                 headers: {
                     "Content-Type": "application/json",
                 },
                 method: "POST"
             });
+            if (response.ok)
+                bootstrap.Toast.getOrCreateInstance($(".toast")[0]).show();
         });
 
         $form.show();
