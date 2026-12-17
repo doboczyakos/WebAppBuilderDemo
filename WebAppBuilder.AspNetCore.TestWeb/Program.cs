@@ -1,4 +1,5 @@
 using WebAppBuilder.AspNetCore.Builders;
+using WebAppBuilder.AspNetCore.TestWeb.Rules.Dependencies;
 
 namespace WebAppBuilder.AspNetCore.TestWeb
 {
@@ -10,6 +11,7 @@ namespace WebAppBuilder.AspNetCore.TestWeb
 
             // Add services to the container.
             builder.Services.AddWebAppBuilder();
+            builder.Services.AddSingleton<ILocations, Locations>();
 
             var app = builder.Build();
 

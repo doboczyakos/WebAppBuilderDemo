@@ -65,7 +65,7 @@ namespace WebAppBuilder.AspNetCore.TestWeb.Controllers
             return fixture.Build<TViewModel>().With(m => m.Id, $"{id}").Create();
         }
 
-        [HttpPost]
+        [HttpPost("/Forms/RuLeRCallback/{viewModelName}")]
         public async Task<IActionResult> Edit_RuLeRCallback(string viewModelName, [FromBody] RuLeRCallbackModel callbackModel)
         {
             if (!ViewModels.TryGetValue($"{viewModelName}ViewModel", out var viewModelType) || !Rules.TryGetValue(viewModelType, out var rulesType))
