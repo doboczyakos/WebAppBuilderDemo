@@ -33,6 +33,9 @@
         }
         $form.submit(async (event) => {
             event.preventDefault();
+            dataBoundForm.bindModelsToForm();
+            if (Object.keys(dataBoundForm.errorModel).length > 0)
+                return;
             await fetch($form.attr("action"), {
                 body: JSON.stringify(dataBoundForm.model),
                 headers: {
@@ -150,6 +153,7 @@
             $formElement.addClass("is-invalid");
             const $formElementContainer = $formElement.closest(".form-group");
             const $validationMessageContainer = $formElementContainer.find("[data-valmsg-for='" + formElement.name + "']");
+            $validationMessageContainer.html("");
             for (let i = 0; i < errorModel.length; i++) {
                 $validationMessageContainer.append($("<p>" + errorModel[i].message?.text + "</p>"));
             }
@@ -164,7 +168,7 @@
 
     async runRuler(changedFields) {
         if (this.ruler) {
-            await this.ruler.run(this.model, this.errorModel, this.fieldModel, changedFields);
+            await this.ruler.run(this.model, this.errorModel, this.fieldModel, changedFields, true);
         }
     }
 
@@ -316,7 +320,7 @@
                 const placeHolders = ["y", "M", "d", "H", "m", "s"];
                 const pattern = cultureInfo.ShortDatePattern + " " + cultureInfo.LongTimePattern;
                 const placeHolderGroupIndexes = {};
-                placeHolders.map(ph => { return { placeHolder: ph, index: pattern.indexOf(ph) }; }).sort(ph => ph.index).map((ph, i) => { placeHolderGroupIndexes[ph.placeHolder] = i + 1; });
+                placeHolders.map(ph => { return { placeHolder: ph, index: pattern.indexOf(ph) }; }).sort((ph1, ph2) => ph1.index - ph2.index).map((ph, i) => { placeHolderGroupIndexes[ph.placeHolder] = i + 1; });
 
                 const dateTimeGroups = new RegExp(dateTimeRegex).exec(stringValue);
                 if (dateTimeGroups && dateTimeGroups.length > 0)
